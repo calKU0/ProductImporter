@@ -1,0 +1,123 @@
+﻿<Page
+    x:Class="ProductImporter.App.Views.Pages.ProductCardsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:ProductImporter.App.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ProductImporter.App.ViewModels"
+    Title="Product cards"
+    d:DataContext="{d:DesignInstance Type=vm:ProductCardsViewModel}"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <controls:BindingProxy x:Key="Proxy" Data="{Binding}" />
+    </Page.Resources>
+
+    <controls:ImportWorkspace>
+        <controls:ImportWorkspace.Options>
+            <WrapPanel Orientation="Horizontal">
+                <ui:Button
+                    Appearance="Secondary"
+                    Command="{Binding PickSupplierCommand}"
+                    Content="Supplier"
+                    Icon="{ui:SymbolIcon BuildingShop24}"
+                    ToolTip="Pick a contractor - the supplier for the 'Supplier ...' columns" />
+                <TextBlock
+                    MaxWidth="240"
+                    Margin="10,0,12,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                    Text="{Binding SupplierDisplay}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding SupplierDisplay}" />
+                <ui:Button
+                    Appearance="Transparent"
+                    Command="{Binding UpdateGtuMppCommand}"
+                    Content="GTU / MPP"
+                    Icon="{ui:SymbolIcon ReceiptSparkles24}"
+                    ToolTip="Fill in GTU and MPP on the selected supplier's products based on CN codes" />
+            </WrapPanel>
+        </controls:ImportWorkspace.Options>
+
+        <controls:ImportWorkspace.TrailingColumns>
+            <DataGridTemplateColumn Width="240" MinWidth="140">
+                <DataGridTemplateColumn.Header>
+                    <ui:Button
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Appearance="Secondary"
+                        Command="{Binding Data.PickGroupForAllCommand, Source={StaticResource Proxy}}"
+                        Content="{Binding Data.AllGroupDisplay, Source={StaticResource Proxy}}"
+                        Icon="{ui:SymbolIcon FolderMultiple24}"
+                        ToolTip="Pick a product group for all rows" />
+                </DataGridTemplateColumn.Header>
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProductRowViewModel}">
+                        <ui:Button
+                            Padding="6,2"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Appearance="Transparent"
+                            Command="{Binding Data.PickGroupForRowCommand, Source={StaticResource Proxy}}"
+                            CommandParameter="{Binding}"
+                            Content="{Binding GroupDisplay}"
+                            ToolTip="{Binding GroupDisplay}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Width="105">
+                <DataGridTemplateColumn.Header>
+                    <CheckBox
+                        Content="eShop"
+                        IsChecked="{Binding Data.AllEShop, Source={StaticResource Proxy}}"
+                        ToolTip="Check / uncheck all" />
+                </DataGridTemplateColumn.Header>
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProductRowViewModel}">
+                        <CheckBox
+                            MinWidth="0"
+                            HorizontalAlignment="Center"
+                            IsChecked="{Binding EShop, UpdateSourceTrigger=PropertyChanged}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Width="80">
+                <DataGridTemplateColumn.Header>
+                    <CheckBox
+                        Content="PL"
+                        IsChecked="{Binding Data.AllInPriceList, Source={StaticResource Proxy}}"
+                        ToolTip="Product in price list - check / uncheck all" />
+                </DataGridTemplateColumn.Header>
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProductRowViewModel}">
+                        <CheckBox
+                            MinWidth="0"
+                            HorizontalAlignment="Center"
+                            IsChecked="{Binding InPriceList, UpdateSourceTrigger=PropertyChanged}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Width="145">
+                <DataGridTemplateColumn.Header>
+                    <CheckBox
+                        Content="Generate EAN"
+                        IsChecked="{Binding Data.AllGenerateEan, Source={StaticResource Proxy}}"
+                        ToolTip="Generate an EAN from the XL range when the EAN column is empty" />
+                </DataGridTemplateColumn.Header>
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProductRowViewModel}">
+                        <CheckBox
+                            MinWidth="0"
+                            HorizontalAlignment="Center"
+                            IsChecked="{Binding GenerateEan, UpdateSourceTrigger=PropertyChanged}" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+        </controls:ImportWorkspace.TrailingColumns>
+    </controls:ImportWorkspace>
+</Page>

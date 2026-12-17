@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Product>Product Importer</Product>
+    <!-- Not requiring CultureInfo on every call -->
+    <NoWarn>$(NoWarn);CA1305;CA1307;CA1309;CA1310;CA1311;CA1304;CA1848;CA1515;CA1031;CA1002;CA1819;CA2007;CA1716;CA1720;CA1724</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,397 @@
+﻿<UserControl
+    x:Class="ProductImporter.App.Controls.ImportWorkspace"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:ProductImporter.App.Controls"
+    xmlns:conv="clr-namespace:ProductImporter.App.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ProductImporter.App.ViewModels.Import"
+    d:DataContext="{d:DesignInstance Type=vm:ImportViewModelBase}"
+    d:DesignHeight="700"
+    d:DesignWidth="1200"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <conv:RowStatusToBrushConverter x:Key="RowBrush" />
+        <conv:RowStatusToSymbolConverter x:Key="StatusSymbol" />
+        <conv:RowStatusToForegroundConverter x:Key="StatusForeground" />
+        <conv:NonEmptyToVisibilityConverter x:Key="NonEmptyVisibility" />
+        <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+
+        <!--  Sheet column header: field picker + original header from the file  -->
+        <DataTemplate x:Key="MappingHeaderTemplate" DataType="{x:Type vm:ColumnMappingViewModel}">
+            <StackPanel Margin="0,4,0,4">
+                <controls:FieldPicker
+                    MinWidth="150"
+                    ItemsSource="{Binding AvailableFields}"
+                    SelectedItem="{Binding SelectedField, Mode=TwoWay}" />
+                <TextBlock
+                    Margin="4,5,0,0"
+                    FontSize="11"
+                    FontWeight="Normal"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="{Binding SourceHeader}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip="{Binding SourceHeader}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <Style x:Key="GridCellTextStyle" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,0" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+
+        <Style x:Key="CounterText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0,14,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,12,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  Title  -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock
+                FontSize="28"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                Text="{Binding Title}" />
+            <TextBlock
+                Margin="0,4,0,0"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                Text="{Binding Description}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--  Toolbar  -->
+        <Border
+            Grid.Row="1"
+            Padding="12,10"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  row 1: file | templates and report  -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
+                        <ui:Button
+                            Appearance="Secondary"
+                            Command="{Binding LoadFileCommand}"
+                            Content="Load file"
+                            Icon="{ui:SymbolIcon FolderOpen24}" />
+                        <StackPanel
+                            Margin="10,0,16,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Margin="0,0,6,0"
+                                Opacity="0.7"
+                                Symbol="DocumentTable24"
+                                Visibility="{Binding FileName, Converter={StaticResource NonEmptyVisibility}}" />
+                            <TextBlock
+                                MaxWidth="260"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding FileName, TargetNullValue='No file loaded'}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+                        <ui:Button
+                            Margin="0,0,4,0"
+                            Appearance="Transparent"
+                            Command="{Binding LoadTemplateCommand}"
+                            Content="Load template"
+                            Icon="{ui:SymbolIcon FolderOpen24}"
+                            ToolTip="Loads a saved column assignment (e.g. column 1 = Code, column 2 = Name) so you do not have to set the header pickers manually" />
+                        <ui:Button
+                            Margin="0,0,4,0"
+                            Appearance="Transparent"
+                            Command="{Binding SaveTemplateCommand}"
+                            Content="Save template"
+                            Icon="{ui:SymbolIcon Save24}"
+                            ToolTip="Saves the current column assignment to a .json file - for reuse with the next file that has the same layout" />
+                        <ui:Button
+                            Margin="0"
+                            Appearance="Transparent"
+                            Command="{Binding ExportReportCommand}"
+                            Content="Report"
+                            Icon="{ui:SymbolIcon ArrowDownload24}"
+                            ToolTip="Saves the check / import result (status and message of every row) to an Excel file" />
+                </StackPanel>
+
+                <!--  row 2: page options (wrapping) | check and import  -->
+                <Border
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Margin="0,10,0,8"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0" />
+                <ContentPresenter
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Margin="0,18,12,0"
+                    VerticalAlignment="Center"
+                    Content="{Binding Options, RelativeSource={RelativeSource AncestorType=controls:ImportWorkspace}}" />
+                <StackPanel
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                        <ui:Button
+                            Margin="0,0,8,0"
+                            Appearance="Secondary"
+                            Command="{Binding CheckCommand}"
+                            Content="Check"
+                            Icon="{ui:SymbolIcon CheckmarkStarburst24}" />
+                        <ui:Button
+                            Appearance="Primary"
+                            Command="{Binding ImportCommand}"
+                            Content="Import"
+                            Icon="{ui:SymbolIcon ArrowImport24}" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Appearance="Danger"
+                            Command="{Binding CancelCommand}"
+                            Content="Cancel"
+                            Icon="{ui:SymbolIcon Stop24}"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  Messages  -->
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <ui:InfoBar
+                Title="Column mapping"
+                IsClosable="False"
+                IsOpen="{Binding HasMappingErrors}"
+                Message="{Binding MappingErrors}"
+                Severity="Warning" />
+            <ContentPresenter Content="{Binding InfoContent, RelativeSource={RelativeSource AncestorType=controls:ImportWorkspace}}" />
+        </StackPanel>
+
+        <!--  Grid  -->
+        <Grid Grid.Row="3" Margin="0,8,0,8">
+            <DataGrid
+                x:Name="ItemsGrid"
+                controls:DynamicColumns.InsertIndex="2"
+                controls:DynamicColumns.Source="{Binding Columns}"
+                AutoGenerateColumns="False"
+                Background="Transparent"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                CanUserAddRows="False"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                HorizontalGridLinesBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                RowBackground="Transparent"
+                CanUserDeleteRows="False"
+                CanUserReorderColumns="False"
+                CanUserSortColumns="False"
+                ColumnHeaderHeight="NaN"
+                EnableColumnVirtualization="False"
+                EnableRowVirtualization="True"
+                GridLinesVisibility="Horizontal"
+                HeadersVisibility="Column"
+                ItemsSource="{Binding RowsView}"
+                SelectionMode="Extended"
+                SelectionUnit="CellOrRowHeader"
+                ScrollViewer.CanContentScroll="True"
+                ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                Visibility="{Binding HasRows, Converter={StaticResource BoolVisibility}}"
+                VirtualizingPanel.IsVirtualizing="True"
+                VirtualizingPanel.ScrollUnit="Pixel"
+                VirtualizingPanel.VirtualizationMode="Recycling">
+                <DataGrid.ColumnHeaderStyle>
+                    <!--  custom template: the default WPF header has a white background regardless of theme  -->
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                        <Setter Property="Padding" Value="8,6" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridColumnHeader">
+                                    <Grid>
+                                        <Border
+                                            Padding="{TemplateBinding Padding}"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="0,0,1,1">
+                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </Border>
+                                        <Thumb
+                                            x:Name="PART_LeftHeaderGripper"
+                                            Width="6"
+                                            HorizontalAlignment="Left"
+                                            Cursor="SizeWE"
+                                            Opacity="0" />
+                                        <Thumb
+                                            x:Name="PART_RightHeaderGripper"
+                                            Width="6"
+                                            HorizontalAlignment="Right"
+                                            Cursor="SizeWE"
+                                            Opacity="0" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.RowStyle>
+                    <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
+                        <Setter Property="Background" Value="{Binding Status, Converter={StaticResource RowBrush}}" />
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Width="70"
+                        Binding="{Binding RowNumber, Mode=OneWay}"
+                        ElementStyle="{StaticResource GridCellTextStyle}"
+                        Header="Row"
+                        IsReadOnly="True" />
+                    <DataGridTemplateColumn
+                        Width="220"
+                        MinWidth="110"
+                        Header="Message"
+                        IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ImportRowViewModel}">
+                                <TextBlock
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding Message}">
+                                    <Run
+                                        FontWeight="SemiBold"
+                                        Foreground="{Binding Status, Converter={StaticResource StatusForeground}, Mode=OneWay}"
+                                        Text="{Binding StatusLabel, Mode=OneWay}" /><Run Text="{Binding MessageText, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!--  Empty state  -->
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasRows}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <ui:SymbolIcon
+                    HorizontalAlignment="Center"
+                    FontSize="48"
+                    Opacity="0.35"
+                    Symbol="DocumentTableArrowRight24" />
+                <ui:TextBlock
+                    Margin="0,8,0,0"
+                    HorizontalAlignment="Center"
+                    Appearance="Secondary"
+                    Text="Load an Excel or CSV file. The first row holds the headers - assign columns in the grid headers." />
+            </StackPanel>
+
+            <ui:ProgressRing
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsIndeterminate="True"
+                Visibility="{Binding IsInitializing, Converter={StaticResource BoolVisibility}}" />
+        </Grid>
+
+        <!--  Footer: progress and summary  -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ProgressBar
+                Grid.ColumnSpan="2"
+                Height="4"
+                Margin="0,0,0,8"
+                IsIndeterminate="{Binding IsProgressIndeterminate}"
+                Maximum="{Binding ProgressMaximum}"
+                Value="{Binding ProgressValue}" />
+
+            <TextBlock
+                Grid.Row="1"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                Text="{Binding StatusText}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding StatusText}" />
+
+            <StackPanel
+                Grid.Row="1"
+                Grid.Column="1"
+                Orientation="Horizontal">
+                <ui:SymbolIcon
+                    Filled="True"
+                    Foreground="#16A34A"
+                    Symbol="CheckmarkCircle20"
+                    ToolTip="Valid" />
+                <TextBlock Style="{StaticResource CounterText}" Text="{Binding OkCount}" />
+                <ui:SymbolIcon
+                    Filled="True"
+                    Foreground="#D97706"
+                    Symbol="Warning20"
+                    ToolTip="Warnings" />
+                <TextBlock Style="{StaticResource CounterText}" Text="{Binding WarningCount}" />
+                <ui:SymbolIcon
+                    Filled="True"
+                    Foreground="#DC2626"
+                    Symbol="ErrorCircle20"
+                    ToolTip="Errors" />
+                <TextBlock Style="{StaticResource CounterText}" Text="{Binding ErrorCount}" />
+                <ui:SymbolIcon
+                    Filled="True"
+                    Foreground="#8A8A8A"
+                    Symbol="SubtractCircle20"
+                    ToolTip="Skipped" />
+                <TextBlock Style="{StaticResource CounterText}" Text="{Binding SkippedCount}" />
+                <ui:ToggleSwitch
+                    Margin="8,0,0,0"
+                    Content="Only problems"
+                    IsChecked="{Binding ShowOnlyProblems}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

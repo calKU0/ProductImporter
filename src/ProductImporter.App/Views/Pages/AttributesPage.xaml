@@ -1,0 +1,28 @@
+﻿<Page
+    x:Class="ProductImporter.App.Views.Pages.AttributesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:ProductImporter.App.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ProductImporter.App.ViewModels"
+    Title="Attributes"
+    d:DataContext="{d:DesignInstance Type=vm:AttributesViewModel}"
+    mc:Ignorable="d">
+
+    <controls:ImportWorkspace>
+        <controls:ImportWorkspace.Options>
+            <WrapPanel Orientation="Horizontal">
+                <ui:SymbolIcon
+                    Margin="0,0,6,0"
+                    Opacity="0.7"
+                    Symbol="Info24" />
+                <ui:TextBlock
+                    VerticalAlignment="Center"
+                    Appearance="Secondary"
+                    Text="Cell color = result for the attribute (gray - skipped: empty value or no change)." />
+            </WrapPanel>
+        </controls:ImportWorkspace.Options>
+    </controls:ImportWorkspace>
+</Page>
